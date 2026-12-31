@@ -12,6 +12,8 @@ import { useAuthStore } from '../store/authStore'
 import { NEON_COLORS, usePreferencesStore } from '../store/preferencesStore'
 import { verifyReauth } from '../utils/mfa'
 import { PASSWORD_HINT, PASSWORD_MAX_LENGTH, validatePassword } from '../utils/passwordPolicy'
+import { useInstallMethod } from '../pwa/installPrompt'
+import InstallApp from './InstallApp'
 import ReauthField from './ReauthField'
 import { BRAND } from '../config/brand'
 
@@ -77,6 +79,9 @@ const DangerIcon = () => (
 )
 const AppearanceIcon = () => (
   <svg {...iconProps}><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a4 4 0 115.656 0M9.172 16.172a4 4 0 010-5.656 4 4 0 015.656 0 4 4 0 010 5.656" /></svg>
+)
+const InstallIcon = () => (
+  <svg {...iconProps}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>
 )
 const StreamingIcon = () => (
   <svg {...iconProps}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM8 20h8M12 16v4" /></svg>
@@ -177,6 +182,7 @@ export default function SettingsPanel({ onClose, closeLabel = 'Back' }: { onClos
   const navigate = useNavigate()
   const location = useLocation()
   const qc = useQueryClient()
+  const installMethod = useInstallMethod()
   const streamingSectionRef = useRef<HTMLElement>(null)
   const [highlightStreaming, setHighlightStreaming] = useState(false)
   const userEmail = useAuthStore((s) => s.user?.email) ?? ''
@@ -470,6 +476,13 @@ export default function SettingsPanel({ onClose, closeLabel = 'Back' }: { onClos
 
       {/* Settings list */}
       <div className="flex flex-col gap-6 sm:gap-8">
+
+      {installMethod && (
+        <section className="panel-card p-5 sm:p-6">
+          <SectionHeading icon={<InstallIcon />}>Install the app</SectionHeading>
+          <InstallApp method={installMethod} />
+        </section>
+      )}
 
       <section className="panel-card p-5 sm:p-6">
         <SectionHeading icon={<AppearanceIcon />}>Appearance</SectionHeading>
