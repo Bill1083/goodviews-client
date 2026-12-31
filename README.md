@@ -24,7 +24,8 @@ To rename:
 1. Edit both files above, redraw `public/app-icon.svg` and `public/favicon.svg`, and drop the new
    1200×630 share image into `public/` (set `ogImage`).
 2. Backend: set `PUBLIC_SITE_URL` and `CORS_ORIGINS` for the new domain.
-3. Supabase → Authentication → URL configuration: the new Site URL and redirect URLs.
+3. Supabase → Authentication → URL configuration: the new Site URL and redirect URLs. Also check the
+   email templates and sender name, which live only in Supabase.
 4. nginx: a server block for the new domain (see below); optionally 301 the old domain to it.
 
 Local-storage keys (e.g. `goodviews-preferences`) keep the old name on purpose: renaming them
