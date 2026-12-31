@@ -55,7 +55,7 @@ export default function Navbar() {
     }
   }, [])
   // Only the year that's currently unlocked, so an unwatched old Wrapped
-  // doesn't keep nudging forever — those live in the profile's history.
+  // doesn't keep nudging forever — those live in Settings.
   const wrappedReady = useMemo(
     () => Boolean(user && wrapped?.current?.status === 'ready' && !isWrappedSeen(user.id, wrapped.current.year)),
     [user, wrapped, seenTick],

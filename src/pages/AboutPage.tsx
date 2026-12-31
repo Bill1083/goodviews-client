@@ -33,8 +33,8 @@ export default function AboutPage() {
       <InfoSection heading="How it's built">
         <p>
           The app is a React + TypeScript frontend (Vite, TanStack Query, Tailwind CSS) talking to a
-          Python/Flask API, with Supabase providing the database, authentication, and optional
-          two-factor login. Movie data — titles, posters, cast and crew, ratings — comes from{' '}
+          Python/Flask API, with a self-hosted Supabase providing the database, authentication, and
+          optional two-factor login. Movie data — titles, posters, cast and crew, ratings — comes from{' '}
           <ExternalLink href="https://www.themoviedb.org/">The Movie Database (TMDB)</ExternalLink>. The
           "For You" recommendation feed is a small scoring system that weighs your own ratings,
           favourite actors/directors, and friends' ratings, rather than a third-party recommendation

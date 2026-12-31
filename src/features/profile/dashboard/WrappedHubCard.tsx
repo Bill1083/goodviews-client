@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getWrappedAvailability } from '../../../services/apiClient'
 import { useAuthStore } from '../../../store/authStore'
-import type { WrappedHistoryYear } from '../../../types/stats'
 import { plural } from '../../../utils/formatStats'
 import { isWrappedSeen } from '../../../utils/wrappedSeen'
 
@@ -41,8 +40,9 @@ function useSeenTick(): void {
  *
  * The current year only appears once the server says it has unlocked — through
  * December and not a day earlier, so there is no countdown, no "sealed until",
- * nothing at all to hint at what's being tallied. Once the year turns over it
- * drops back into the history, which is available all year round. */
+ * nothing at all to hint at what's being tallied. Members who only joined that
+ * December get no card. On 1 January it leaves the profile altogether; past
+ * years are replayed from Settings (components/PastWrapped.tsx). */
 export default function WrappedHubCard() {
   const navigate = useNavigate()
   const userId = useAuthStore((s) => s.user?.id) ?? 'anon'
@@ -53,28 +53,12 @@ export default function WrappedHubCard() {
     staleTime: 10 * 60_000,
   })
 
-  if (!data) return null
-  const { current, history } = data
-  if (!current && history.length === 0) return null
+  const current = data?.current
+  if (!current) return null
 
   const play = (year: number) => navigate(`/wrapped/${year}`)
-  const unseen = current?.status === 'ready' && !isWrappedSeen(userId, current.year)
+  const unseen = current.status === 'ready' && !isWrappedSeen(userId, current.year)
 
-  // ── Nothing current: the archive stands on its own ────────────────────────
-  if (!current) {
-    return (
-      <section className="rounded-2xl border border-white/10 bg-navy-card/60 p-4 sm:p-5">
-        <div className="flex items-center gap-2 text-teal">
-          <ReelIcon size={18} />
-          <h2 className="text-sm font-semibold uppercase tracking-wide">Wrapped history</h2>
-        </div>
-        <p className="mt-1 text-sm text-gray-muted">Your past years in film. This year's arrives in December.</p>
-        <HistoryGrid years={history} onPlay={play} />
-      </section>
-    )
-  }
-
-  // ── It's December ─────────────────────────────────────────────────────────
   if (current.status === 'not_enough') {
     const missing = Math.max(0, current.min_films - current.films)
     return (
@@ -93,7 +77,6 @@ export default function WrappedHubCard() {
             </p>
           </div>
         </div>
-        {history.length > 0 && <HistoryGrid years={history} onPlay={play} compact />}
       </section>
     )
   }
@@ -120,7 +103,6 @@ export default function WrappedHubCard() {
             Play it
           </button>
         </div>
-        {history.length > 0 && <HistoryGrid years={history} onPlay={play} compact />}
       </section>
     )
   }
@@ -147,34 +129,6 @@ export default function WrappedHubCard() {
           Replay {current.year}
         </button>
       </div>
-      {history.length > 0 && <HistoryGrid years={history} onPlay={play} compact />}
     </section>
-  )
-}
-
-function HistoryGrid({ years, onPlay, compact = false }: { years: WrappedHistoryYear[]; onPlay: (year: number) => void; compact?: boolean }) {
-  return (
-    <div className={compact ? 'relative mt-4 border-t border-white/10 pt-3' : 'mt-4'}>
-      {compact && <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-muted">Earlier years</p>}
-      <ul
-        data-no-swipe="true"
-        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {years.map((y) => (
-          <li key={y.year}>
-            <button
-              type="button"
-              onClick={() => onPlay(y.year)}
-              className="flex min-w-[104px] flex-col items-start rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition-colors hover:border-teal/50 hover:bg-teal/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/60"
-            >
-              <span className="text-xl font-bold leading-none text-gray-lighter">{y.year}</span>
-              <span className="mt-1 text-[11px] text-gray-muted">
-                {y.films} {plural(y.films, 'film')}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }

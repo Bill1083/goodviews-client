@@ -29,6 +29,9 @@ export const BRAND = {
   operatorName: TODO,
   /** Public contact address (support, privacy and security reports). */
   contactEmail: TODO,
+  /** The service that delivers account emails, named on the Privacy Policy: whoever SMTP_HOST in
+   *  Supabase's .env belongs to, e.g. "Resend". */
+  emailProvider: TODO,
   /** Where the Terms say disputes are governed, e.g. "New South Wales, Australia". */
   governingLaw: TODO,
   /** 1200×630 share image under public/, e.g. '/og-image.png'. Left out until the new logo exists. */
@@ -36,7 +39,7 @@ export const BRAND = {
 } as const
 
 /** True while any launch detail above is still a placeholder. */
-export const BRAND_HAS_PLACEHOLDERS = ([BRAND.operatorName, BRAND.contactEmail, BRAND.governingLaw] as string[]).includes(TODO)
+export const BRAND_HAS_PLACEHOLDERS = ([BRAND.operatorName, BRAND.contactEmail, BRAND.emailProvider, BRAND.governingLaw] as string[]).includes(TODO)
 
 /** The bare host, e.g. "goodviews.online". */
 export const BRAND_HOST = BRAND.siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')

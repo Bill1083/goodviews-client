@@ -3,7 +3,7 @@ import { BRAND } from '../config/brand'
 import { PUBLIC_PAGES } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-const LAST_UPDATED = '15 October 2026'
+const LAST_UPDATED = '31 December 2026'
 
 function ContactEmail() {
   if (!BRAND.contactEmail.includes('@')) return <BrandDetail value={BRAND.contactEmail} label="contact email" />
@@ -50,8 +50,7 @@ export default function PrivacyPage() {
           items={[
             <>
               <strong className="text-gray-lighter">Your account:</strong> email address, username and password.
-              The password is stored only as a secure hash by our sign-in provider, Supabase, never in plain
-              text. If you turn on two-factor authentication, its settings are stored too.
+              The password is stored only as a secure hash, never in plain text. If you turn on two-factor authentication, its settings are stored too.
             </>,
             <>
               <strong className="text-gray-lighter">Your profile:</strong> bio, avatar choice, privacy settings,
@@ -98,11 +97,11 @@ export default function PrivacyPage() {
       <InfoSection heading="Services we rely on">
         <List
           items={[
+            `${BRAND.name}'s own server, rented from a hosting company, holds the database and handles sign-in. The sign-in and database software is Supabase, which we run ourselves, so your data isn't sent to Supabase the company.`,
             <>
-              <ExternalLink href="https://supabase.com/privacy">Supabase</ExternalLink> hosts the database and
-              handles sign-in and account emails.
+              <BrandDetail value={BRAND.emailProvider} label="email provider" /> delivers account emails, so it
+              sees your email address and those messages.
             </>,
-            `${BRAND.name}'s own server runs the app's API and a short-lived cache.`,
             <>
               <ExternalLink href="https://www.themoviedb.org/privacy-policy">The Movie Database (TMDB)</ExternalLink>{' '}
               provides film information. Posters and photos load straight from TMDB's servers, so TMDB sees your
@@ -129,8 +128,8 @@ export default function PrivacyPage() {
         <p>
           We keep your data for as long as you have an account. You can delete your account in Settings at
           any time: that permanently deletes the account and everything linked to it (ratings, reviews,
-          watchlist, friends, recommendations and statistics). Copies in our providers' backups expire on
-          their normal schedule.
+          watchlist, friends, recommendations and statistics). Copies in backups expire on their normal
+          schedule.
         </p>
       </InfoSection>
 

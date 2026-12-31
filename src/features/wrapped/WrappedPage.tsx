@@ -18,7 +18,7 @@ function Screen({ children }: { children: React.ReactNode }) {
   )
 }
 
-function BackButton({ onClick, label = 'Back to profile' }: { onClick: () => void; label?: string }) {
+function BackButton({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} className="rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-white/90 transition-colors hover:border-teal hover:text-teal">
       {label}
@@ -101,8 +101,8 @@ export default function WrappedPage() {
   if (data.status === 'missing') {
     return (
       <Screen>
-        <h1 className="text-2xl font-bold">Nothing to wrap for {data.year}</h1>
-        <p className="text-sm text-white/70">No films were logged that year.</p>
+        <h1 className="text-2xl font-bold">You don't have a {data.year} Wrapped</h1>
+        <p className="text-sm text-white/70">It takes a year of films to make one. Keep rating, and look out for the next in December.</p>
         <BackButton onClick={exit} />
       </Screen>
     )
