@@ -11,6 +11,7 @@ import type { Movie } from '../types'
 export default function MovieActionsModal({
   movie,
   onClose,
+  onSelectMovie,
   inWatchlist,
   onAddWatchlist,
   onRemoveWatchlist,
@@ -20,6 +21,8 @@ export default function MovieActionsModal({
 }: {
   movie: Movie
   onClose: () => void
+  /** Opens another film from the franchise row. */
+  onSelectMovie: (movie: Movie) => void
   inWatchlist: boolean
   onAddWatchlist: () => void
   onRemoveWatchlist: () => void
@@ -35,6 +38,7 @@ export default function MovieActionsModal({
       <MovieDetailModal
         movie={movie}
         onClose={onClose}
+        onSelectMovie={onSelectMovie}
         onPersonClick={onPersonClick}
         forYouReason={forYouReason}
         extraContent={

@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { BRAND, BRAND_HAS_PLACEHOLDERS } from './src/config/brand'
+import { offlineHtml, serviceWorkerJs, webManifest } from './src/config/pwa'
 import { PREBUILT_PATHS, PRIVATE_PATH_PREFIXES, PUBLIC_PAGES, SITEMAP_PATHS, documentTitle, type PublicPath } from './src/config/seo'
 
 function escapeHtml(value: string): string {
@@ -106,23 +107,6 @@ function sitemapXml(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
 
-function webManifest(): string {
-  return `${JSON.stringify(
-    {
-      name: BRAND.name,
-      short_name: BRAND.name,
-      description: BRAND.description,
-      start_url: '/',
-      display: 'standalone',
-      background_color: BRAND.backgroundColor,
-      theme_color: BRAND.themeColor,
-      icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
-    },
-    null,
-    2,
-  )}\n`
-}
-
 /** RFC 9116: where to report a security problem. */
 function securityTxt(): string {
   const expires = new Date()
@@ -140,8 +124,9 @@ function securityTxt(): string {
 
 /**
  * Everything brand- and SEO-shaped that has to exist as a file rather than be
- * set from React: the filled-in index.html, robots.txt, sitemap.xml, the web
- * manifest, security.txt, and a pre-titled HTML copy of each public page.
+ * set from React: the filled-in index.html, robots.txt, sitemap.xml,
+ * security.txt, a pre-titled HTML copy of each public page, and the files that
+ * make the site installable (config/pwa.ts).
  */
 function brandPlugin(apiBase: string): Plugin {
   return {
@@ -157,6 +142,8 @@ function brandPlugin(apiBase: string): Plugin {
           'robots.txt': robotsTxt(apiBase),
           'sitemap.xml': sitemapXml(),
           'site.webmanifest': webManifest(),
+          'offline.html': offlineHtml(),
+          'sw.js': serviceWorkerJs(),
           '.well-known/security.txt': securityTxt(),
         }
         const shell = bundle['index.html']

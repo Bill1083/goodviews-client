@@ -17,11 +17,15 @@ Nothing outside two files spells out the product's name, domain or contact detai
   image. The build warns while any of these are still `TODO`.
 - `src/components/brand/BrandLogo.tsx`: every logo in the app (navbar, sign-in page, poster reel).
 
+The home-screen icon is a separate drawing, `public/app-icon.svg` (see "Installing to a phone").
+
 To rename:
 
-1. Edit both files above and drop the new 1200×630 share image into `public/` (set `ogImage`).
+1. Edit both files above, redraw `public/app-icon.svg` and `public/favicon.svg`, and drop the new
+   1200×630 share image into `public/` (set `ogImage`).
 2. Backend: set `PUBLIC_SITE_URL` and `CORS_ORIGINS` for the new domain.
-3. Supabase → Authentication → URL configuration: the new Site URL and redirect URLs.
+3. Supabase → Authentication → URL configuration: the new Site URL and redirect URLs. Also check the
+   email templates and sender name, which live only in Supabase.
 4. nginx: a server block for the new domain (see below); optionally 301 the old domain to it.
 
 Local-storage keys (e.g. `goodviews-preferences`) keep the old name on purpose: renaming them
@@ -38,6 +42,21 @@ At build time the `brand` plugin in `vite.config.ts` fills the `%BRAND_*%` token
 and writes `robots.txt`, `sitemap.xml`, `site.webmanifest`, `.well-known/security.txt` and a
 pre-titled copy of each static public page (`dist/about/index.html`, …) for crawlers that don't run
 JavaScript. The film pages' sitemap comes from the API (`/api/sitemap/films.xml`).
+
+## Installing to a phone
+
+The site can be added to a home screen and then opens full screen like an app: Android and desktop
+Chrome/Edge offer an install dialog, iPhones use Share → Add to Home Screen. Settings → "Install the
+app" shows whichever applies and disappears once installed.
+
+- `src/config/pwa.ts` generates the manifest, the offline page and the service worker (`sw.js`) at
+  build time. The service worker only shows the offline page. It never caches the app or API data, so
+  an installed app always opens on the latest deploy.
+- Icons come from `public/app-icon.svg`. After changing it:
+  `npm install --no-save sharp && npm run icons`, then commit the PNGs.
+- `npm run dev` has none of this. To try it locally: `npm run build && npm run preview`.
+- An installed app belongs to the domain it was installed from, and iPhones never refresh its name or
+  icon. After moving to a new domain, everyone has to delete the old one and add it again.
 
 ## Deploying
 

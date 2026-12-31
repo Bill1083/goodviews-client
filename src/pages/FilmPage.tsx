@@ -341,6 +341,10 @@ export default function FilmPage() {
         <MovieActionsModal
           movie={film}
           onClose={() => setModalOpen(false)}
+          onSelectMovie={(other) => {
+            setModalOpen(false)
+            navigate(filmPath(other))
+          }}
           inWatchlist={watchlistIds.has(film.id)}
           onAddWatchlist={() => addMutation.mutate(film)}
           onRemoveWatchlist={() => removeMutation.mutate(film)}

@@ -14,5 +14,5 @@
     "declarationDir": "node_modules/.tmp/tsconfig.node",
     "strict": true
   },
-  "include": ["vite.config.ts", "src/config/brand.ts", "src/config/seo.ts"]
+  "include": ["vite.config.ts", "src/config/brand.ts", "src/config/pwa.ts", "src/config/seo.ts"]
 }

@@ -2,7 +2,13 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
+import { watchInstallPrompt } from './pwa/installPrompt'
+import { registerServiceWorker, reloadWhenOutdated } from './pwa/serviceWorker'
 import './index.css'
+
+watchInstallPrompt()
+registerServiceWorker()
+reloadWhenOutdated()
 
 const queryClient = new QueryClient({
   defaultOptions: {
