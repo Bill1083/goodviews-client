@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../services/supabaseClient'
-import { getProfile, getStreamingProviders, updateProfile, deleteAccount } from '../services/apiClient'
+import { getProfile, getStreamingProviders, getWrappedAvailability, updateProfile, deleteAccount } from '../services/apiClient'
 import type { ProfileData } from '../services/apiClient'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { useSerialQueue } from '../hooks/useSerialQueue'
@@ -14,6 +14,7 @@ import { verifyReauth } from '../utils/mfa'
 import { PASSWORD_HINT, PASSWORD_MAX_LENGTH, validatePassword } from '../utils/passwordPolicy'
 import { useInstallMethod } from '../pwa/installPrompt'
 import InstallApp from './InstallApp'
+import PastWrapped from './PastWrapped'
 import ReauthField from './ReauthField'
 import { BRAND } from '../config/brand'
 
@@ -79,6 +80,9 @@ const DangerIcon = () => (
 )
 const AppearanceIcon = () => (
   <svg {...iconProps}><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a4 4 0 115.656 0M9.172 16.172a4 4 0 010-5.656 4 4 0 015.656 0 4 4 0 010 5.656" /></svg>
+)
+const WrappedIcon = () => (
+  <svg {...iconProps}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2" /><path strokeLinecap="round" d="M12 6.5h.01M12 17.5h.01M6.5 12h.01M17.5 12h.01" /></svg>
 )
 const InstallIcon = () => (
   <svg {...iconProps}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>
@@ -183,6 +187,12 @@ export default function SettingsPanel({ onClose, closeLabel = 'Back' }: { onClos
   const location = useLocation()
   const qc = useQueryClient()
   const installMethod = useInstallMethod()
+  const { data: wrapped } = useQuery({
+    queryKey: ['stats', 'wrapped', 'availability'],
+    queryFn: getWrappedAvailability,
+    staleTime: 10 * 60_000,
+  })
+  const pastWrapped = wrapped?.history ?? []
   const streamingSectionRef = useRef<HTMLElement>(null)
   const [highlightStreaming, setHighlightStreaming] = useState(false)
   const userEmail = useAuthStore((s) => s.user?.email) ?? ''
@@ -481,6 +491,13 @@ export default function SettingsPanel({ onClose, closeLabel = 'Back' }: { onClos
         <section className="panel-card p-5 sm:p-6">
           <SectionHeading icon={<InstallIcon />}>Install the app</SectionHeading>
           <InstallApp method={installMethod} />
+        </section>
+      )}
+
+      {pastWrapped.length > 0 && (
+        <section className="panel-card p-5 sm:p-6">
+          <SectionHeading icon={<WrappedIcon />}>Past Wrapped</SectionHeading>
+          <PastWrapped years={pastWrapped} />
         </section>
       )}
 

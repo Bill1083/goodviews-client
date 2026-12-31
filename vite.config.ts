@@ -158,7 +158,7 @@ function brandPlugin(apiBase: string): Plugin {
           this.emitFile({ type: 'asset', fileName, source })
         }
         if (BRAND_HAS_PLACEHOLDERS) {
-          this.warn('src/config/brand.ts still has TODO placeholders (operator, contact email, governing law). Fill them in before launch.')
+          this.warn('src/config/brand.ts still has TODO placeholders (operator, contact email, email provider, governing law). Fill them in before launch.')
         }
       },
     },

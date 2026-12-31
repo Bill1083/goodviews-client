@@ -31,6 +31,9 @@ export function webManifest(): string {
   )}\n`
 }
 
+/** The name as HTML text: one like "This & That" needs its & escaped. */
+const NAME_HTML = BRAND.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
 /** offline.html: what opens when there's no connection. An installed app has
  *  no browser around it, so without this the screen would just be blank.
  *  Self-contained, because nothing else can be fetched at that point. */
@@ -42,7 +45,7 @@ export function offlineHtml(): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="${BRAND.themeColor}" />
-    <title>You're offline | ${BRAND.name}</title>
+    <title>You're offline | ${NAME_HTML}</title>
     <style>
       body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; box-sizing: border-box; background: ${BRAND.backgroundColor}; color: #d5d8e0; font-family: "Source Sans 3", system-ui, sans-serif; text-align: center; }
       h1 { margin: 0; font-size: 28px; color: #fff; }
@@ -52,7 +55,7 @@ export function offlineHtml(): string {
   </head>
   <body>
     <h1>You're offline</h1>
-    <p>${BRAND.name} needs an internet connection. Check yours, then try again.</p>
+    <p>${NAME_HTML} needs an internet connection. Check yours, then try again.</p>
     <a href="">Try again</a>
   </body>
 </html>
