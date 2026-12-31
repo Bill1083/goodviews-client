@@ -3,13 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="supported-color-schemes" content="dark">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>Confirm your new email</title>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .page { background-color: #000a29 !important; }
+      .card { background-color: #0b1645 !important; background-image: linear-gradient(160deg, #0c1d5c 0%, #0a1238 55%, #200a32 100%) !important; border-color: #26336b !important; }
+      .title { color: #ffffff !important; }
+      .text { color: #d5d7e3 !important; }
+      .small { color: #a3a8c3 !important; }
+      .link { color: #14ceca !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#000a29;">
+<body class="page" style="margin:0;padding:0;background-color:#ffffff;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirm the change to your account's email.</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000a29" style="background-color:#000a29;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" class="page" style="background-color:#ffffff;">
     <tr>
       <td align="center" style="padding:40px 16px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:500px;">
@@ -17,15 +28,15 @@
             <td align="center" style="padding:0 0 28px;">
               <a href="https://viewandme.com" style="text-decoration:none;">
                 <img src="https://viewandme.com/icons/icon-192.png" width="64" height="64" alt="" style="display:block;margin:0 auto 12px;border:0;">
-                <span style="font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;line-height:30px;color:#ffffff;">View&amp;Me</span>
+                <span class="title" style="font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;line-height:30px;color:#0b1440;">View&amp;Me</span>
               </a>
             </td>
           </tr>
           <tr>
-            <td bgcolor="#0b1645" style="background-color:#0b1645;background-image:linear-gradient(160deg,#0c1d5c 0%,#0a1238 55%,#200a32 100%);border:1px solid #26336b;border-radius:16px;padding:36px 32px 32px;">
-              <h1 style="margin:0 0 14px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:700;color:#ffffff;">Confirm your new email</h1>
-              <p style="margin:0 0 16px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#d5d7e3;">You asked to change the email on your View&amp;Me account from <strong style="color:#ffffff;">{{ .Email }}</strong> to <strong style="color:#ffffff;">{{ .NewEmail }}</strong>.</p>
-              <p style="margin:0 0 16px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#d5d7e3;">If this message arrives at both addresses, confirm it in each one to finish the change.</p>
+            <td bgcolor="#f5f6fc" class="card" style="background-color:#f5f6fc;border:1px solid #dfe2f0;border-radius:16px;padding:36px 32px 32px;">
+              <h1 class="title" style="margin:0 0 14px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:700;color:#0b1440;">Confirm your new email</h1>
+              <p class="text" style="margin:0 0 16px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#3a4060;">You asked to change the email on your View&amp;Me account from <strong class="title" style="color:#0b1440;">{{ .Email }}</strong> to <strong class="title" style="color:#0b1440;">{{ .NewEmail }}</strong>.</p>
+              <p class="text" style="margin:0 0 16px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#3a4060;">If this message arrives at both addresses, confirm it in each one to finish the change.</p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 28px;">
                 <tr>
                   <td align="center" bgcolor="#a503ab" style="background-color:#a503ab;border-radius:999px;">
@@ -33,14 +44,14 @@
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 6px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;color:#a3a8c3;">Button not working? Copy this link into your browser:</p>
-              <p style="margin:0;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#14ceca;text-decoration:none;">{{ .ConfirmationURL }}</a></p>
+              <p class="small" style="margin:0 0 6px;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;color:#5b6180;">Button not working? Copy this link into your browser:</p>
+              <p style="margin:0;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" class="link" style="color:#0161a3;text-decoration:none;">{{ .ConfirmationURL }}</a></p>
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:24px 16px 0;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#a3a8c3;">
+            <td align="center" class="small" style="padding:24px 16px 0;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5b6180;">
               <p style="margin:0 0 12px;">Didn't ask for this? Don't press the button. Change your password, then let us know at the address below.</p>
-              <p style="margin:0;"><a href="https://viewandme.com" style="color:#a3a8c3;text-decoration:underline;">viewandme.com</a> &nbsp;&middot;&nbsp; <a href="mailto:support@viewandme.com" style="color:#a3a8c3;text-decoration:underline;">support@viewandme.com</a></p>
+              <p style="margin:0;"><a href="https://viewandme.com" class="small" style="color:#5b6180;text-decoration:underline;">viewandme.com</a> &nbsp;&middot;&nbsp; <a href="mailto:support@viewandme.com" class="small" style="color:#5b6180;text-decoration:underline;">support@viewandme.com</a></p>
             </td>
           </tr>
         </table>

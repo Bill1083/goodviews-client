@@ -74,3 +74,6 @@ Supabase sends them, not this app: its `auth` service loads each one from the ad
 `GOTRUE_MAILER_SUBJECTS_*`. If an address stops working, Supabase quietly sends its plain default email
 instead. After editing one, copy it to the VPS and recreate `auth`. They spell out the name and domain
 themselves, so a rename has to cover them too. Don't add HTML comments: Supabase strips them.
+They are light by default, with a dark version for apps that support `prefers-color-scheme` (Apple
+Mail does; Gmail doesn't, but its phone apps darken light emails themselves). Keep the light colours
+inline, so they survive an app that drops the `<style>` block.
