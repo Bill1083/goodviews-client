@@ -1,5 +1,5 @@
 /**
- * The logo, in every size the app uses. The product is being renamed: the
+ * The logo, in every size the app uses. The
  * letters and words come from BRAND (config/brand.ts), and swapping the logo
  * itself means editing only this file.
  */
@@ -7,7 +7,7 @@ import { BRAND } from '../../config/brand'
 
 const FONT = '"Source Sans 3", sans-serif'
 
-/** Film strip SVG — large (91 × 73), used for the top-left GV logo */
+/** Film strip SVG — large (91 × 73), used for the top-left monogram */
 export function FilmStripLarge() {
   return (
     <svg width="91" height="73" viewBox="1058 -49 91 73" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -22,7 +22,7 @@ export function FilmStripLarge() {
   )
 }
 
-/** Film strip SVG — small, used between "Good" and "Views" in the panel header */
+/** Film strip SVG — small, used between "View" and "Me" in the panel header */
 export function FilmStripSmall({ width = 44, height = 39 }: { width?: number; height?: number }) {
   return (
     <svg width={width} height={height} viewBox="1878 -52 62 55" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -61,7 +61,7 @@ export function NavLogo() {
   )
 }
 
-/** "Good [film strip] Views" — the panel heading on the sign-in page. */
+/** "View [film strip] Me", the strip standing in for the "&" — the panel heading on the sign-in page. */
 export function BrandWordmark({ className = '', size = 34 }: { className?: string; size?: number }) {
   const scale = size / 34
   return (

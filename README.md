@@ -1,4 +1,6 @@
-# GoodViews — client
+# View&Me — client
+
+Formerly GoodViews; the repos and some internal names still use the old one.
 
 Vite + React + TypeScript + Tailwind. Talks to the Flask API (`goodviews-backend`) and Supabase.
 

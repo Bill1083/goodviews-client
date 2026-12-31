@@ -1,8 +1,8 @@
 /**
- * Everything brand-specific, in one place. The product is being renamed, so
- * nothing else in the app should spell out the name, the domain or the
- * contact details — read them from here. Renaming is then an edit to this
- * file plus the logo in components/brand/BrandLogo.tsx.
+ * Everything brand-specific, in one place. Nothing else in the app should
+ * spell out the name, the domain or the contact details — read them from
+ * here. (GitHub, package and storage-key names still say "goodviews", the
+ * product's old name; nobody using the site sees those.)
  *
  * vite.config.ts imports this file too (index.html tokens, robots.txt,
  * sitemap, manifest, security.txt), so keep it free of browser-only code.
@@ -12,23 +12,23 @@
 const TODO = 'TODO'
 
 export const BRAND = {
-  name: 'GoodViews',
+  name: 'View&Me',
   /** The wordmark is drawn as "{before} [film strip] {after}". */
-  wordmark: { before: 'Good', after: 'Views' },
+  wordmark: { before: 'View', after: 'Me' },
   /** Two letters inside the film-strip monogram. */
-  monogram: ['G', 'V'] as const,
+  monogram: ['V', 'M'] as const,
   tagline: 'Track the films you watch. Find the next one worth your time.',
   description:
     'Rate and review the films you watch, keep a watchlist, see what your friends loved, and get recommendations built from your own taste.',
   /** No trailing slash. Canonical URLs, the sitemap and share images all use it. */
-  siteUrl: 'https://goodviews.online',
+  siteUrl: 'https://viewandme.com',
   locale: 'en_AU',
   themeColor: '#000a29',
   backgroundColor: '#000a29',
   /** Who runs the site, as shown on the Privacy Policy and Terms. */
   operatorName: TODO,
   /** Public contact address (support, privacy and security reports). */
-  contactEmail: TODO,
+  contactEmail: 'support@viewandme.com',
   /** The service that delivers account emails, named on the Privacy Policy: whoever SMTP_HOST in
    *  Supabase's .env belongs to, e.g. "Resend". */
   emailProvider: TODO,
@@ -41,11 +41,11 @@ export const BRAND = {
 /** True while any launch detail above is still a placeholder. */
 export const BRAND_HAS_PLACEHOLDERS = ([BRAND.operatorName, BRAND.contactEmail, BRAND.emailProvider, BRAND.governingLaw] as string[]).includes(TODO)
 
-/** The bare host, e.g. "goodviews.online". */
+/** The bare host, e.g. "viewandme.com". */
 export const BRAND_HOST = BRAND.siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
 
-/** Lowercase, hyphenated name for file names, e.g. "goodviews". */
-export const BRAND_SLUG = BRAND.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** Lowercase, hyphenated name for file names, e.g. "viewandme". */
+export const BRAND_SLUG = BRAND.name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 /** Where "Contact" links go: the contact email once it's set, otherwise the
  *  contact section of the Privacy Policy. */
