@@ -64,7 +64,7 @@ export const PRIVATE_PATH_PREFIXES = [
   '/reset-password',
 ]
 
-/** "Privacy Policy · GoodViews", or "GoodViews — {tagline}" for the home page. */
+/** "Privacy Policy · View&Me", or "View&Me — {tagline}" for the home page. */
 export function documentTitle(title: string | null): string {
   return title ? `${title} · ${BRAND.name}` : `${BRAND.name} — ${BRAND.tagline}`
 }
