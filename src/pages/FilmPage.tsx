@@ -253,8 +253,9 @@ export default function FilmPage() {
           <FilmSkeleton />
         ) : (
           <>
-            {/* ── Backdrop ── */}
-            <div className="relative h-56 w-full overflow-hidden sm:h-80 lg:h-[26rem]">
+            {/* ── Backdrop ── masked at both ends, so it fades out of the
+                header and into the page instead of meeting them on a hard edge. */}
+            <div className="relative h-56 w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_45%,black_75%,transparent)] sm:h-80 lg:h-[26rem]">
               {backdrop && (
                 <RetryImage src={backdrop} alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" fallback={<></>} />
               )}

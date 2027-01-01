@@ -3,6 +3,7 @@ import type { Movie } from '../../types'
 
 const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280'
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w342'
+const TMDB_POSTER_LARGE = 'https://image.tmdb.org/t/p/w780'
 
 interface Props {
   movies: Movie[]
@@ -26,19 +27,19 @@ const ENTRANCE = 'animate-[fadeInUp_0.5s_ease-out_both] motion-reduce:animate-no
 const ENTRANCE_STAGGER_MS = 90
 
 /** What fills the tile behind the title. The backdrop when there is one; if a
- *  film has none (or it fails to load), its poster, blurred and scaled to
- *  cover, so the tile still reads as that film rather than an empty box. The
- *  picks sit at the top of the page, so they load eagerly. */
+ *  film has none (or it fails to load), the upper part of its poster, sharp:
+ *  blurring it read as an image that hadn't finished loading. The picks sit at
+ *  the top of the page, so they load eagerly. */
 function TileArt({ movie }: { movie: Movie }) {
   const backdropUrl = movie.backdrop_path ? `${TMDB_BACKDROP}${movie.backdrop_path}` : null
-  const posterUrl = movie.poster_path ? `${TMDB_POSTER}${movie.poster_path}` : null
+  const posterUrl = movie.poster_path ? `${TMDB_POSTER_LARGE}${movie.poster_path}` : null
 
   const posterArt = posterUrl ? (
     <RetryImage
       src={posterUrl}
       alt=""
       loading="eager"
-      className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-md"
+      className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105"
       fallback={<></>}
     />
   ) : (
