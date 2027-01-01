@@ -11,7 +11,8 @@ import type { Movie, WatchlistItem } from '../types'
  *  fails. onSettled always resyncs with the server's actual answer. */
 export function useWatchlistMutations({ enabled = true }: { enabled?: boolean } = {}) {
   const qc = useQueryClient()
-  const { data: watchlist = [], isLoading } = useQuery({ queryKey: ['watchlist'], queryFn: getWatchlist, enabled })
+  const query = useQuery({ queryKey: ['watchlist'], queryFn: getWatchlist, enabled })
+  const { data: watchlist = [], isLoading } = query
   const watchlistIds = new Set(watchlist.map((w) => w.movie_id))
 
   const addMutation = useMutation({
@@ -66,5 +67,5 @@ export function useWatchlistMutations({ enabled = true }: { enabled?: boolean } 
     onSettled: () => { qc.invalidateQueries({ queryKey: ['watchlist'] }); invalidateTasteStats(qc) },
   })
 
-  return { watchlist, watchlistIds, isLoading, addMutation, removeMutation }
+  return { watchlist, watchlistIds, isLoading, query, addMutation, removeMutation }
 }

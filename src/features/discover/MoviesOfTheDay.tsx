@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import RetryImage from '../../components/RetryImage'
 import type { Movie } from '../../types'
 
-const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280'
+const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w780'
+const TMDB_BACKDROP_LARGE = 'https://image.tmdb.org/t/p/w1280'
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w342'
 const TMDB_POSTER_LARGE = 'https://image.tmdb.org/t/p/w780'
 
@@ -10,6 +12,8 @@ interface Props {
   /** Slots emptied by a "not interested" (or a rating) that the refill hasn't landed in yet. */
   pendingSlots?: number
   isLoading: boolean
+  /** Shown in place of the picks when they couldn't be loaded. */
+  failure?: ReactNode
   onSelect: (movie: Movie) => void
 }
 
@@ -30,8 +34,11 @@ const ENTRANCE_STAGGER_MS = 90
  *  film has none (or it fails to load), the upper part of its poster, sharp:
  *  blurring it read as an image that hadn't finished loading. The picks sit at
  *  the top of the page, so they load eagerly. */
-function TileArt({ movie }: { movie: Movie }) {
-  const backdropUrl = movie.backdrop_path ? `${TMDB_BACKDROP}${movie.backdrop_path}` : null
+function TileArt({ movie, size }: { movie: Movie; size: 'hero' | 'small' }) {
+  // The large one is more than twice the download, and only the hero on a big
+  // screen is wide enough to show the difference.
+  const wide = size === 'hero' && window.matchMedia('(min-width: 768px)').matches
+  const backdropUrl = movie.backdrop_path ? `${wide ? TMDB_BACKDROP_LARGE : TMDB_BACKDROP}${movie.backdrop_path}` : null
   const posterUrl = movie.poster_path ? `${TMDB_POSTER_LARGE}${movie.poster_path}` : null
 
   const posterArt = posterUrl ? (
@@ -80,7 +87,7 @@ function Tile({
       style={{ animationDelay: `${order * ENTRANCE_STAGGER_MS}ms` }}
       className={`group relative w-full cursor-pointer overflow-hidden rounded-card border border-white/10 bg-navy-card ${ENTRANCE} ${HEIGHTS[size]} ${className}`}
     >
-      <TileArt movie={movie} />
+      <TileArt movie={movie} size={size} />
       <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/60 to-transparent" />
 
       <div className={`absolute inset-x-0 bottom-0 flex items-end gap-3 ${isHero ? 'p-5 sm:p-8' : 'p-3 sm:p-4'}`}>
@@ -113,8 +120,8 @@ function TileSkeleton({ size, className = '' }: { size: 'hero' | 'small'; classN
   return <div className={`animate-pulse rounded-card border border-white/10 bg-navy-card ${HEIGHTS[size]} ${className}`} />
 }
 
-export default function MoviesOfTheDay({ movies, pendingSlots = 0, isLoading, onSelect }: Props) {
-  if (!isLoading && movies.length === 0 && pendingSlots === 0) return null
+export default function MoviesOfTheDay({ movies, pendingSlots = 0, isLoading, failure, onSelect }: Props) {
+  if (!failure && !isLoading && movies.length === 0 && pendingSlots === 0) return null
 
   // After a dismissal the remaining picks shift up (the second becomes the
   // hero) and the freed slot shows a skeleton until the refill lands, which
@@ -149,13 +156,15 @@ export default function MoviesOfTheDay({ movies, pendingSlots = 0, isLoading, on
              gets a fixed height to fill — stacked again (bigger), with the
              hero/pair sized by flex fraction (2:1) instead of a fixed rem
              value, so they always exactly fill it with no overflow. */}
-      <div className="flex flex-col gap-4 md:grid md:h-[26rem] md:grid-cols-3 md:grid-rows-2 xl:flex xl:h-auto xl:min-h-0 xl:flex-1 xl:flex-col">
-        {slot(0, 'hero', HERO_PLACEMENT)}
-        <div className="grid grid-cols-2 gap-4 md:contents xl:grid xl:min-h-0 xl:flex-1">
-          {slot(1, 'small')}
-          {slot(2, 'small')}
+      {failure || (
+        <div className="flex flex-col gap-4 md:grid md:h-[26rem] md:grid-cols-3 md:grid-rows-2 xl:flex xl:h-auto xl:min-h-0 xl:flex-1 xl:flex-col">
+          {slot(0, 'hero', HERO_PLACEMENT)}
+          <div className="grid grid-cols-2 gap-4 md:contents xl:grid xl:min-h-0 xl:flex-1">
+            {slot(1, 'small')}
+            {slot(2, 'small')}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }

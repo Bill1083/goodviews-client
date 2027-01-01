@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from './services/supabaseClient'
 import { verifyTrustedDevice, getProfile } from './services/apiClient'
 import { getStoredTrustedDeviceToken, clearTrustedDeviceToken } from './utils/mfa'
+import { isKnownOnboarded, rememberOnboarded } from './utils/onboardedMemory'
+import { loadDiscoverPage, loadMyMoviesPage, loadProfilePage, preloadOtherTabs } from './utils/pageChunks'
 import { isScrollLocked } from './hooks/useBodyScrollLock'
 import { useAuthStore } from './store/authStore'
 import Navbar from './components/Navbar'
@@ -23,11 +25,11 @@ import AboutPage from './pages/AboutPage'
 
 // The signed-in app loads on demand, so the public pages (landing, film
 // pages, sign-in) that visitors and search engines hit first stay small.
-const DiscoverPage = lazy(() => import('./features/discover/DiscoverPage'))
+const DiscoverPage = lazy(loadDiscoverPage)
 const DiscoverListPage = lazy(() => import('./features/discover/DiscoverListPage'))
 const StreamingWorldPage = lazy(() => import('./features/discover/StreamingWorldPage'))
-const MyMoviesPage = lazy(() => import('./pages/MyMoviesPage'))
-const ProfilePage = lazy(() => import('./features/profile/ProfilePage'))
+const MyMoviesPage = lazy(loadMyMoviesPage)
+const ProfilePage = lazy(loadProfilePage)
 const PublicProfilePage = lazy(() => import('./features/profile/PublicProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
@@ -237,10 +239,16 @@ export default function App() {
         setHasOnboarded(null, true)
         return
       }
-      setHasOnboarded(null, false)
+      const userId = session.user.id
+      if (isKnownOnboarded(userId)) setHasOnboarded(true)
+      else setHasOnboarded(null, false)
       try {
-        const profile = await getProfile()
+        // Through the query cache, so the navbar and the page share this
+        // request instead of each making their own.
+        const profile = await queryClient.fetchQuery({ queryKey: ['profile'], queryFn: getProfile, retry: 1 })
+        rememberOnboarded(userId, profile.has_onboarded)
         setHasOnboarded(profile.has_onboarded)
+        preloadOtherTabs()
       } catch {
         // Fail open on a transient error — don't trap someone in a redirect
         // loop just because the profile fetch hiccuped.

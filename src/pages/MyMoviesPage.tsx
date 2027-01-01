@@ -32,6 +32,7 @@ import ReviewModal from '../features/reviews/ReviewModal'
 import { watchedTime } from '../utils/watchedDate'
 import StarRating from '../components/StarRating'
 import RetryImage from '../components/RetryImage'
+import LoadError from '../components/LoadError'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { TMDB_GENRES } from '../utils/genres'
@@ -1091,12 +1092,13 @@ export default function MyMoviesPage() {
   // modal (already-watched vs. already-watchlisted vs. neither).
   const needsWatchedWatchlistData = ['watched', 'want-to-watch', 'favourite-actors', 'favourite-directors'].includes(activeSection)
 
-  const { data: initialReviewsData, isLoading } = useQuery({
+  const reviewsQuery = useQuery({
     queryKey: ['my-reviews', 'initial'],
     queryFn: () => getMyReviews(1, 30),
     enabled: needsWatchedWatchlistData,
     staleTime: 1000 * 60 * 5,
   })
+  const { data: initialReviewsData, isLoading } = reviewsQuery
 
   // If the first page is full, there may be more — load all in the background
   const mayHaveMoreReviews = initialReviewsData !== undefined && initialReviewsData.reviews.length >= 30
@@ -1114,6 +1116,7 @@ export default function MyMoviesPage() {
     watchlist: watchlistData,
     watchlistIds: watchlistMovieIds,
     isLoading: watchlistLoading,
+    query: watchlistQuery,
     addMutation: addToWatchlistMutation,
     removeMutation: removeFromWatchlistMutation,
   } = useWatchlistMutations({ enabled: needsWatchedWatchlistData })
@@ -1505,6 +1508,8 @@ export default function MyMoviesPage() {
           <>
             {isLoading ? (
               <MovieGridSkeleton />
+            ) : !reviewsData && reviewsQuery.isError ? (
+              <LoadError error={reviewsQuery.error} onRetry={() => void reviewsQuery.refetch()} retrying={reviewsQuery.isFetching} className="items-center py-24 text-center" />
             ) : movieReviewPairs.length === 0 && !searchQ.trim() ? (
               <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
                 <p className="text-gray-300">No movies reviewed yet.</p>
@@ -1546,6 +1551,8 @@ export default function MyMoviesPage() {
           <>
             {watchlistLoading ? (
               <MovieGridSkeleton />
+            ) : watchlistData.length === 0 && watchlistQuery.isError ? (
+              <LoadError error={watchlistQuery.error} onRetry={() => void watchlistQuery.refetch()} retrying={watchlistQuery.isFetching} className="items-center py-24 text-center" />
             ) : watchlistData.length === 0 && !searchQ.trim() ? (
               <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
                 <p className="text-gray-300">Your watchlist is empty.</p>

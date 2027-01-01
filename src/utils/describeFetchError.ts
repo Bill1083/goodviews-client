@@ -15,3 +15,14 @@ export function describeFetchError(error: unknown): string {
   }
   return 'Something went wrong. Please try again.'
 }
+
+const MAX_RETRIES = 2
+
+/** Whether a failed request is worth sending again: a dropped connection, a
+ *  timeout or a server hiccup is. A clear "no" (not found, not allowed, too
+ *  many requests) would only get the same answer. */
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (failureCount >= MAX_RETRIES) return false
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined
+  return status === undefined || status >= 500
+}

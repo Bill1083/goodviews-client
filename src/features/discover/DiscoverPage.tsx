@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { describeFetchError } from '../../utils/describeFetchError'
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getTrendingMovies,
@@ -23,6 +22,7 @@ import MovieCard from '../../components/MovieCard'
 import PersonModal from '../../components/PersonModal'
 import MovieActionsModal from '../../components/MovieActionsModal'
 import PersonCard from '../../components/PersonCard'
+import LoadError from '../../components/LoadError'
 import {
   dailyPicksKey,
   dropFromDailyPicks,
@@ -107,20 +107,8 @@ function CarouselSkeleton({ caption }: { caption?: string }) {
   )
 }
 
-function SearchError({ error, onRetry, retrying }: { error: unknown; onRetry: () => void; retrying: boolean }) {
-  return (
-    <div className="flex flex-col items-start gap-2">
-      <p className="text-sm text-red-400">{describeFetchError(error)}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        disabled={retrying}
-        className="rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-gray-lighter transition-colors hover:border-teal hover:text-teal disabled:opacity-50"
-      >
-        {retrying ? 'Trying…' : 'Try again'}
-      </button>
-    </div>
-  )
+function loadError(query: { error: unknown; refetch: () => unknown; isFetching: boolean }) {
+  return <LoadError error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />
 }
 
 // ─── Main component ─────────────────────────────────────────────────────────
@@ -130,27 +118,30 @@ export default function DiscoverPage() {
   const navigate = useNavigate()
 
   // Browse data
-  const { data: trending, isLoading: trendingLoading } = useQuery({
+  const trendingQuery = useQuery({
     queryKey: ['movies', 'trending'],
     queryFn: () => getTrendingMovies(1),
     staleTime: 1000 * 60 * 30,
   })
-  const { data: forYou, isLoading: forYouLoading } = useQuery({
+  const trending = trendingQuery.data
+  const forYouQuery = useQuery({
     queryKey: ['movies', 'for-you'],
     queryFn: ({ signal }) => getForYouMovies(signal),
     staleTime: 1000 * 60 * 30,
   })
+  const forYou = forYouQuery.data
   const forYouReasonById = useMemo(() => {
     const map: Record<number, string> = {}
     for (const m of forYou?.results ?? []) map[m.id] = m.reason
     return map
   }, [forYou])
 
-  const { data: dailyPicks, isLoading: dailyPicksLoading } = useQuery<ForYouFeed>({
+  const dailyPicksQuery = useQuery<ForYouFeed>({
     queryKey: dailyPicksKey(),
     queryFn: ({ signal }) => getMoviesOfTheDay(signal),
     staleTime: 1000 * 60 * 30, // the server holds each day's three; this is just the client cache
   })
+  const dailyPicks = dailyPicksQuery.data
   const dailyReasonById = useMemo(() => {
     const map: Record<number, string> = {}
     for (const m of dailyPicks?.results ?? []) map[m.id] = m.reason
@@ -352,15 +343,18 @@ export default function DiscoverPage() {
             <MoviesOfTheDay
               movies={dailyPicks?.results ?? []}
               pendingSlots={dailyPicks?.pendingSlots ?? 0}
-              isLoading={dailyPicksLoading}
+              isLoading={dailyPicksQuery.isLoading}
+              failure={!dailyPicks && dailyPicksQuery.isError && loadError(dailyPicksQuery)}
               onSelect={setSelectedMovie}
             />
 
             <div className="flex w-full flex-col gap-10 xl:h-full xl:min-h-0">
               <section className="flex w-full flex-col gap-3 xl:min-h-0 xl:flex-1">
                 <SectionHeader title="Most Popular This Week" subtitle="What everyone's watching right now" onViewAll={() => navigate('/discover/popular')} />
-                {trendingLoading ? (
+                {trendingQuery.isLoading ? (
                   <CarouselSkeleton />
+                ) : !trending && trendingQuery.isError ? (
+                  loadError(trendingQuery)
                 ) : (
                   <MovieCarousel
                     movies={trending?.results ?? []}
@@ -372,8 +366,10 @@ export default function DiscoverPage() {
 
               <section className="flex w-full flex-col gap-3 xl:min-h-0 xl:flex-1">
                 <SectionHeader title="For You" subtitle="Picks based on your taste and friends" onViewAll={() => navigate('/discover/for-you')} />
-                {forYouLoading ? (
+                {forYouQuery.isLoading ? (
                   <CarouselSkeleton caption="Hold tight while we find movies that fit your preferences!" />
+                ) : !forYou && forYouQuery.isError ? (
+                  loadError(forYouQuery)
                 ) : (
                   <MovieCarousel
                     movies={forYou?.results ?? []}
@@ -466,7 +462,7 @@ export default function DiscoverPage() {
             {/* Movie results */}
             {searchTab === 'movies' && (
               <>
-                {isError && <SearchError error={error} onRetry={() => void refetch()} retrying={isFetching} />}
+                {isError && <LoadError error={error} onRetry={() => void refetch()} retrying={isFetching} />}
 
                 {data && data.results.length > 0 && (
                   <>
@@ -513,7 +509,7 @@ export default function DiscoverPage() {
             {/* People results */}
             {searchTab === 'people' && (
               <>
-                {peopleError && <SearchError error={peopleErrorValue} onRetry={() => void refetchPeople()} retrying={peopleFetching} />}
+                {peopleError && <LoadError error={peopleErrorValue} onRetry={() => void refetchPeople()} retrying={peopleFetching} />}
 
                 {peopleData && peopleData.results.length > 0 && (
                   <>

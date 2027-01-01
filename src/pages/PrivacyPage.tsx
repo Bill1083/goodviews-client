@@ -107,10 +107,6 @@ export default function PrivacyPage() {
               provides film information. Posters and photos load straight from TMDB's servers, so TMDB sees your
               IP address when your browser fetches them.
             </>,
-            <>
-              <ExternalLink href="https://policies.google.com/privacy">Google Fonts</ExternalLink> serves the
-              site's typeface, so Google sees your IP address when it loads.
-            </>,
           ]}
         />
       </InfoSection>
