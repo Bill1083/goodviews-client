@@ -67,3 +67,13 @@ app" shows whichever applies and disappears once installed.
 
 `deploy/nginx-site.conf` has the website's security headers, the routing that serves the
 pre-built pages, and caching rules. Merge it into the site's nginx `server` block on the VPS.
+
+`deploy/email-templates/` holds the account emails (confirm sign-up, reset password, change email).
+Supabase sends them, not this app: its `auth` service loads each one from the address in
+`GOTRUE_MAILER_TEMPLATES_CONFIRMATION`, `_RECOVERY` and `_EMAIL_CHANGE`, with the subject lines in
+`GOTRUE_MAILER_SUBJECTS_*`. If an address stops working, Supabase quietly sends its plain default email
+instead. After editing one, copy it to the VPS and recreate `auth`. They spell out the name and domain
+themselves, so a rename has to cover them too. Don't add HTML comments: Supabase strips them.
+They are light by default, with a dark version for apps that support `prefers-color-scheme` (Apple
+Mail does; Gmail doesn't, but its phone apps darken light emails themselves). Keep the light colours
+inline, so they survive an app that drops the `<style>` block.
