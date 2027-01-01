@@ -25,8 +25,8 @@ export const BRAND = {
   locale: 'en_AU',
   themeColor: '#000a29',
   backgroundColor: '#000a29',
-  /** Who runs the site, as shown on the Privacy Policy and Terms. */
-  operatorName: 'View&Me',
+  /** The registered business that runs the site, as shown on the Privacy Policy and Terms. */
+  operatorName: 'WillHarveyTech',
   /** Public contact address (support, privacy and security reports). */
   contactEmail: 'support@viewandme.com',
   /** The service that sends account emails and receives mail to contactEmail, named on the Privacy
