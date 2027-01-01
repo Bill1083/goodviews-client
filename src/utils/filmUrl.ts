@@ -29,6 +29,12 @@ export function filmUrl(movie: { id: number; title?: string | null }): string {
   return siteUrl(filmPath(movie))
 }
 
+/** Where to go after logging in: back to the film whose log-in link was used, otherwise home. */
+export function pathAfterLogin(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from
+  return typeof from === 'string' && from.startsWith('/film/') ? from : '/'
+}
+
 /** The TMDB id at the front of a /film/:filmSlug segment, or null. */
 export function parseFilmId(segment: string | undefined): number | null {
   const match = /^(\d+)(?:-|$)/.exec(segment ?? '')

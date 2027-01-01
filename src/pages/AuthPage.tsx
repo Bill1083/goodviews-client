@@ -12,6 +12,7 @@ import { BrandMonogram, BrandWordmark, FilmStripSmall } from '../components/bran
 import { BRAND } from '../config/brand'
 import { PUBLIC_PAGES } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pathAfterLogin } from '../utils/filmUrl'
 
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w185'
 
@@ -188,6 +189,8 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
   const location = useLocation()
   const isDesktop = useMediaQuery('(min-width: 640px)')
   const { user } = useAuthStore()
+  // New members go home, where first-run setup starts.
+  const afterAuth = mode === 'login' ? pathAfterLogin(location.state) : '/'
 
   // This page is never allowed to scroll (see useBodyScrollLock below), so if
   // a session appears while it's mounted — e.g. a confirmation-email link
@@ -195,8 +198,8 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
   // hash — the user would otherwise be stuck staring at an unchanged login
   // form with no indication they're actually signed in. Bounce them on.
   useEffect(() => {
-    if (user) navigate('/', { replace: true })
-  }, [user, navigate])
+    if (user) navigate(afterAuth, { replace: true })
+  }, [user, navigate, afterAuth])
 
   // Fixed, non-scrolling screen (matches the app's other auth-adjacent
   // screens) — the floating panel below scrolls internally if its own
@@ -287,11 +290,11 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
         // Whether this account needs the MFA challenge (and whether this
         // device is already trusted) is decided by ProtectedRoute, driven by
         // the single refreshAal check App.tsx's onAuthStateChange listener
-        // already kicks off for every sign-in — always navigate home and let
+        // already kicks off for every sign-in — always navigate on and let
         // it redirect to /mfa-challenge if needed. Deciding it a second time
         // here would race that same check (two concurrent trusted-device
         // verifies, last one to resolve wins) rather than reuse its result.
-        navigate('/')
+        navigate(afterAuth)
       }
     } finally {
       setLoginLoading(false)
@@ -418,7 +421,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             </form>
             <p className="mt-[16px] text-center text-[13px] text-white/60">
               New to {BRAND.name}?{' '}
-              <Link to="/signup" className="font-semibold text-white transition-colors hover:text-magenta">
+              <Link to="/signup" state={location.state} className="font-semibold text-white transition-colors hover:text-magenta">
                 Create an account
               </Link>
             </p>
@@ -504,7 +507,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             </form>
             <p className="mt-[16px] text-center text-[13px] text-white/60">
               Already have an account?{' '}
-              <Link to="/login" className="font-semibold text-white transition-colors hover:text-teal">
+              <Link to="/login" state={location.state} className="font-semibold text-white transition-colors hover:text-teal">
                 Log in
               </Link>
             </p>
