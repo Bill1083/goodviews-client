@@ -29,6 +29,7 @@ import SendToFriendsPanel from '../components/SendToFriendsPanel'
 import PersonModal from '../components/PersonModal'
 import RecommendationsSection from '../features/movies/RecommendationsSection'
 import ReviewModal from '../features/reviews/ReviewModal'
+import { watchedTime } from '../utils/watchedDate'
 import StarRating from '../components/StarRating'
 import RetryImage from '../components/RetryImage'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
@@ -337,7 +338,7 @@ function SortPanel({
           <button onClick={onClose} className="text-gray-muted hover:text-gray-lighter text-xl leading-none">×</button>
         </div>
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-medium text-gray-muted uppercase tracking-wide">Date Added</p>
+          <p className="text-xs font-medium text-gray-muted uppercase tracking-wide">{showRating ? 'Date Watched' : 'Date Added'}</p>
           <div className="flex gap-2 flex-wrap">{btn('Oldest First', 'date-asc')}{btn('Newest First', 'date-desc')}</div>
         </div>
         <div className="flex flex-col gap-2">
@@ -1241,8 +1242,8 @@ export default function MyMoviesPage() {
 
   const sortedWatched = [...movieReviewPairs].sort((a, b) => {
     switch (sortBy) {
-      case 'date-asc':    return new Date(a.review.created_at).getTime() - new Date(b.review.created_at).getTime()
-      case 'date-desc':   return new Date(b.review.created_at).getTime() - new Date(a.review.created_at).getTime()
+      case 'date-asc':    return watchedTime(a.review) - watchedTime(b.review)
+      case 'date-desc':   return watchedTime(b.review) - watchedTime(a.review)
       case 'release-asc': {
         const da = a.movie.release_date ? new Date(a.movie.release_date).getTime() : 0
         const db = b.movie.release_date ? new Date(b.movie.release_date).getTime() : 0

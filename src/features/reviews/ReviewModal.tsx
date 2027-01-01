@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { invalidateTasteStats } from '../../utils/tasteStatsCache'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createReview, updateReview, getMyCategories, getMyFriendGroups, getMyFriends } from '../../services/apiClient'
+import { createReview, updateReview, getMovieReviews, getMyCategories, getMyFriendGroups, getMyFriends } from '../../services/apiClient'
 import type { Movie } from '../../types'
 import StarRating from '../../components/StarRating'
 import PrimaryButton from '../../components/PrimaryButton'
+import WatchedPicker from '../../components/WatchedPicker'
+import { ago, watchedOf, type Watched } from '../../utils/watchedDate'
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
 import { dropFromDailyPicks, dropFromForYouFeed, refreshDailyPicks, refreshForYouFeed } from '../../utils/forYouCache'
 
@@ -47,6 +49,21 @@ export default function ReviewModal({
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([])
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([])
 
+  // What's already said about this film. Usually cached by the film pop-up
+  // underneath. Needed even for a new review: it may have a star rating already,
+  // and saving over that mustn't reset its date to today.
+  const { data: reviewData } = useQuery({
+    queryKey: ['movie-reviews', movie.id],
+    queryFn: () => getMovieReviews(movie.id),
+    staleTime: 1000 * 60 * 2,
+    enabled: mode !== 'share',
+  })
+  const [pickedWatched, setPickedWatched] = useState<Watched | null>(null)
+  const isFirstReview = mode === 'create' && reviewData !== undefined && !reviewData.my_review
+  const savedWatched = reviewData?.my_review ? watchedOf(reviewData.my_review) : null
+  const watched = pickedWatched ?? savedWatched ?? (isFirstReview ? ago(0, 'day') : null)
+  const watchedToSave = pickedWatched ?? (isFirstReview ? watched : null) ?? {}
+
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: getMyCategories,
@@ -82,6 +99,7 @@ export default function ReviewModal({
         vote_average: movie.vote_average,
         rating,
         review_text: reviewText,
+        ...watchedToSave,
         category_ids: selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
         group_ids: selectedGroupIds.length > 0 ? selectedGroupIds : undefined,
         friend_ids: selectedFriendIds.length > 0 ? selectedFriendIds : undefined,
@@ -89,6 +107,7 @@ export default function ReviewModal({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reviews', 'me'] })
       queryClient.invalidateQueries({ queryKey: ['my-reviews'] })
+      queryClient.invalidateQueries({ queryKey: ['movie-reviews', movie.id] })
       invalidateTasteStats(queryClient)
       queryClient.invalidateQueries({ queryKey: ['watchlist'] })
       // The backend takes a rated film out of For You and today's Movies of
@@ -106,7 +125,7 @@ export default function ReviewModal({
   const updateMutation = useMutation({
     mutationFn: () =>
       updateReview(reviewId!, {
-        ...(mode === 'edit' ? { rating, review_text: reviewText } : {}),
+        ...(mode === 'edit' ? { rating, review_text: reviewText, ...watchedToSave } : {}),
         category_ids: selectedCategoryIds,
         group_ids: selectedGroupIds.length > 0 ? selectedGroupIds : undefined,
         friend_ids: selectedFriendIds.length > 0 ? selectedFriendIds : undefined,
@@ -114,6 +133,7 @@ export default function ReviewModal({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reviews', 'me'] })
       queryClient.invalidateQueries({ queryKey: ['my-reviews'] })
+      queryClient.invalidateQueries({ queryKey: ['movie-reviews', movie.id] })
       invalidateTasteStats(queryClient)
       onSaved?.()
       onClose()
@@ -194,6 +214,14 @@ export default function ReviewModal({
               {rating === 0 && mutation.isError && (
                 <p className="text-xs text-pink-brand">Please select a rating.</p>
               )}
+            </div>
+          )}
+
+          {/* When it was watched — hidden in share mode */}
+          {mode !== 'share' && (
+            <div className="flex flex-col gap-1.5">
+              <p className="text-xs font-medium text-gray-muted uppercase tracking-wide">When did you watch it?</p>
+              <WatchedPicker value={watched} onChange={setPickedWatched} />
             </div>
           )}
 

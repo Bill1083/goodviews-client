@@ -1,4 +1,5 @@
 // Strict TypeScript interfaces for the app's domain entities.
+import type { Watched, WatchedPrecision } from '../utils/watchedDate'
 
 export interface User {
   id: string
@@ -133,7 +134,11 @@ export interface Review {
   rating: number
   review_text: string
   rewatch_count: number
+  /** When it was logged. */
   created_at: string
+  /** When it was watched, if they said: read these through utils/watchedDate. */
+  watched_on?: string | null
+  watched_precision?: WatchedPrecision | null
   movies?: Pick<Movie, 'id' | 'title' | 'poster_path' | 'release_date' | 'vote_average' | 'genre_ids'>
 }
 
@@ -205,7 +210,7 @@ export interface FriendRequest {
   created_at: string
 }
 
-export interface CreateReviewPayload {
+export interface CreateReviewPayload extends Partial<Watched> {
   movie_id: number
   title: string
   poster_path: string | null
