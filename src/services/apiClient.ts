@@ -27,6 +27,7 @@ import type {
   StreamingProvider,
   CollectionSummary,
 } from '../types'
+import type { Watched } from '../utils/watchedDate'
 import type { DashboardStats, WrappedAvailability, WrappedPayload, WrappedResult } from '../types/stats'
 
 const apiClient = axios.create({
@@ -175,7 +176,7 @@ export async function recommendMovie(payload: {
 // ─── Reviews ─────────────────────────────────────────────────────────────────
 
 export async function createReview(payload: CreateReviewPayload): Promise<void> {
-  await apiClient.post('/api/reviews/', payload)
+  await apiClient.post('/api/reviews/', payload, { params: { tz: browserTimeZone() } })
 }
 
 export async function getMyReviews(page = 1, perPage = 20): Promise<PaginatedReviews> {
@@ -193,9 +194,9 @@ export async function updateReview(
     category_ids?: string[]
     group_ids?: string[]
     friend_ids?: string[]
-  },
+  } & Partial<Watched>,
 ): Promise<void> {
-  await apiClient.put(`/api/reviews/${reviewId}`, payload)
+  await apiClient.put(`/api/reviews/${reviewId}`, payload, { params: { tz: browserTimeZone() } })
 }
 
 export async function incrementRewatch(reviewId: string): Promise<{ rewatch_count: number }> {

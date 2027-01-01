@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { invalidateTasteStats } from '../utils/tasteStatsCache'
+import { formatWatched, watchedOf, type Watched } from '../utils/watchedDate'
+import WatchedPicker from './WatchedPicker'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createReview, getMovieCollection, getMovieDetails, getMovieReviews, updateReview, type NotInterestedScope } from '../services/apiClient'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
@@ -281,6 +283,8 @@ export default function MovieDetailModal({
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress)
   }, [showNotInterestedMenu])
   const [optimisticRating, setOptimisticRating] = useState<number | null>(null)
+  const [optimisticWatched, setOptimisticWatched] = useState<Watched | null>(null)
+  const [pickingWatched, setPickingWatched] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   const detailsScrollRef = useRef<HTMLDivElement>(null)
   const queryClient = useQueryClient()
@@ -302,6 +306,8 @@ export default function MovieDetailModal({
     setDescExpanded(false)
     setShowNotInterestedMenu(false)
     setOptimisticRating(null)
+    setOptimisticWatched(null)
+    setPickingWatched(false)
     detailsScrollRef.current?.scrollTo({ top: 0 })
   }, [movie.id])
 
@@ -412,8 +418,26 @@ export default function MovieDetailModal({
   const displayRating = optimisticRating ?? myReview?.rating ?? 0
   const handleRate = (star: number) => {
     setOptimisticRating(star)
+    // The moment someone logs a film is the moment they know when they saw it.
+    if (!myReview) setPickingWatched(true)
     rateMutation.mutate(star, { onError: () => setOptimisticRating(null) })
   }
+
+  const watched = optimisticWatched ?? (myReview ? watchedOf(myReview) : null)
+  const watchedMutation = useMutation({
+    mutationFn: ({ reviewId, said }: { reviewId: string; said: Watched }) => updateReview(reviewId, said),
+    onMutate: ({ said }) => setOptimisticWatched(said),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['movie-reviews', movie.id] })
+      queryClient.invalidateQueries({ queryKey: ['reviews', 'me'] })
+      queryClient.invalidateQueries({ queryKey: ['my-reviews'] })
+      invalidateTasteStats(queryClient)
+    },
+    onError: () => {
+      setOptimisticWatched(null)
+      setPickingWatched(true)
+    },
+  })
 
   const inlineActions = actions.filter((a) => INLINE_ACTION_KEYS.includes(a.key))
   const rowActions = actions.filter((a) => !INLINE_ACTION_KEYS.includes(a.key))
@@ -581,8 +605,34 @@ export default function MovieDetailModal({
                     </div>
                   )}
                 </div>
-                {!myReview && (
+                {!myReview && !pickingWatched && (
                   <p className="text-xs text-gray-muted">Tap a star to rate — add a written review anytime.</p>
+                )}
+                {myReview && !pickingWatched && (
+                  <button
+                    type="button"
+                    onClick={() => setPickingWatched(true)}
+                    className="self-start py-1 text-left text-sm text-gray-medium transition-colors hover:text-gray-lighter"
+                  >
+                    {watched ? (
+                      <>Watched: <span className="font-semibold text-gray-lighter">{formatWatched(watched)}</span></>
+                    ) : (
+                      <>Logged {new Date(myReview.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                    )}
+                    <span className="ml-2 font-medium text-teal">{watched ? 'Change' : 'When did you watch it?'}</span>
+                  </button>
+                )}
+                {/* Waits for the rating to be saved: the date is stored on it. */}
+                {myReview && pickingWatched && (
+                  <div className="flex flex-col gap-2 pt-1">
+                    <p className="text-sm text-gray-lighter">When did you watch it?</p>
+                    <WatchedPicker
+                      value={watched}
+                      onChange={(said) => watchedMutation.mutate({ reviewId: myReview.id, said })}
+                      onDone={() => setPickingWatched(false)}
+                    />
+                    {watchedMutation.isError && <p role="alert" className="text-xs text-pink-brand">That date didn't save. Please try again.</p>}
+                  </div>
                 )}
               </div>
 

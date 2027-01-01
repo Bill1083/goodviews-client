@@ -58,8 +58,8 @@ export default function PrivacyPage() {
             </>,
             <>
               <strong className="text-gray-lighter">What you do in the app:</strong> films you rate and review
-              (rating, written review, rewatches, your own categories), your watchlist, favourite actors and
-              directors, friends, friend requests and friend groups, films you recommend to friends, and films
+              (rating, written review, when you watched them, rewatches, your own categories), your watchlist,
+              favourite actors and directors, friends, friend requests and friend groups, films you recommend to friends, and films
               you mark as not interested.
             </>,
             <>
