@@ -26,14 +26,14 @@ export const BRAND = {
   themeColor: '#000a29',
   backgroundColor: '#000a29',
   /** Who runs the site, as shown on the Privacy Policy and Terms. */
-  operatorName: TODO,
+  operatorName: 'View&Me',
   /** Public contact address (support, privacy and security reports). */
   contactEmail: 'support@viewandme.com',
-  /** The service that delivers account emails, named on the Privacy Policy: whoever SMTP_HOST in
-   *  Supabase's .env belongs to, e.g. "Resend". */
-  emailProvider: TODO,
-  /** Where the Terms say disputes are governed, e.g. "New South Wales, Australia". */
-  governingLaw: TODO,
+  /** The service that sends account emails and receives mail to contactEmail, named on the Privacy
+   *  Policy. Change it if SMTP_HOST in Supabase's .env or the domain's MX record moves elsewhere. */
+  emailProvider: 'Resend',
+  /** Where the Terms say disputes are governed. Can name a state, e.g. "New South Wales, Australia". */
+  governingLaw: 'Australia',
   /** 1200×630 share image under public/, e.g. '/og-image.png'. Left out until the new logo exists. */
   ogImage: null as string | null,
 } as const
