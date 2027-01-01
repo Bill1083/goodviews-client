@@ -1,9 +1,9 @@
 import InfoPage, { BrandDetail, ExternalLink, InfoSection } from '../components/public/InfoPage'
-import { BRAND } from '../config/brand'
+import { BRAND, BRAND_HOST } from '../config/brand'
 import { PUBLIC_PAGES } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-const LAST_UPDATED = '31 December 2026'
+const LAST_UPDATED = '1 January 2027'
 
 function ContactEmail() {
   if (!BRAND.contactEmail.includes('@')) return <BrandDetail value={BRAND.contactEmail} label="contact email" />
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
 
       <InfoSection heading="Who runs it">
         <p>
-          {BRAND.name} is run by <BrandDetail value={BRAND.operatorName} label="operator name" />. Questions
+          {BRAND_HOST} is run by <BrandDetail value={BRAND.operatorName} label="operator name" />. Questions
           about this policy or your data go to <ContactEmail />.
         </p>
       </InfoSection>
@@ -99,8 +99,8 @@ export default function PrivacyPage() {
           items={[
             `${BRAND.name}'s own server, rented from a hosting company, holds the database and handles sign-in. The sign-in and database software is Supabase, which we run ourselves, so your data isn't sent to Supabase the company.`,
             <>
-              <BrandDetail value={BRAND.emailProvider} label="email provider" /> delivers account emails, so it
-              sees your email address and those messages.
+              <BrandDetail value={BRAND.emailProvider} label="email provider" /> delivers account emails and
+              receives any you send us, so it sees your email address and those messages.
             </>,
             <>
               <ExternalLink href="https://www.themoviedb.org/privacy-policy">The Movie Database (TMDB)</ExternalLink>{' '}

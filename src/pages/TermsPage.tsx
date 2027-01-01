@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import InfoPage, { BrandDetail, ExternalLink, InfoSection } from '../components/public/InfoPage'
-import { BRAND } from '../config/brand'
+import { BRAND, BRAND_HOST } from '../config/brand'
 import { PUBLIC_PAGES } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-const LAST_UPDATED = '15 October 2026'
+const LAST_UPDATED = '1 January 2027'
 
 const linkClass = 'text-teal underline decoration-teal/40 underline-offset-2 hover:text-teal/80'
 
@@ -21,7 +21,7 @@ export default function TermsPage() {
     <InfoPage title="Terms of Use" intro={<>Last updated {LAST_UPDATED}.</>}>
       <InfoSection heading="Agreeing to these terms">
         <p>
-          {BRAND.name} is run by <BrandDetail value={BRAND.operatorName} label="operator name" />. By creating
+          {BRAND_HOST} is run by <BrandDetail value={BRAND.operatorName} label="operator name" />. By creating
           an account or using the site you agree to these terms and to the{' '}
           <Link to="/privacy" className={linkClass}>Privacy Policy</Link>. If you don't agree, please don't use{' '}
           {BRAND.name}.
