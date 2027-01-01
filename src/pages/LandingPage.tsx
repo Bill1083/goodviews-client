@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import CuttingRoom from '../components/public/CuttingRoom'
+import MonthlyBanner from '../components/public/MonthlyBanner'
 import PublicHeader from '../components/public/PublicHeader'
 import PublicFooter from '../components/public/PublicFooter'
 import RetryImage from '../components/RetryImage'
@@ -12,75 +13,6 @@ import { filmPath } from '../utils/filmUrl'
 import { tmdbImage } from '../utils/tmdbImage'
 
 const ENTRANCE = 'animate-[fadeInUp_0.6s_ease-out_both] motion-reduce:animate-none'
-
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal/10 text-teal">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {children}
-      </svg>
-    </span>
-  )
-}
-
-const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
-  {
-    title: 'Rate and review',
-    body: 'Log every film you watch with a rating, and a review when you have something to say. Keep a watchlist for what\'s next.',
-    icon: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z" />,
-  },
-  {
-    title: 'A For You page that knows you',
-    body: 'Recommendations built from your own ratings and your favourite actors and directors, not from whatever everyone else is watching.',
-    icon: (
-      <>
-        <path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z" />
-        <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
-      </>
-    ),
-  },
-  {
-    title: 'Movies of the Day',
-    body: 'Three new picks waiting for you every day.',
-    icon: (
-      <>
-        <rect x="3.5" y="5" width="17" height="15" rx="2" />
-        <path d="M3.5 10h17M8 3v4M16 3v4" />
-      </>
-    ),
-  },
-  {
-    title: 'Films with friends',
-    body: 'See what your friends loved, compare tastes, and send them a film straight from the app.',
-    icon: (
-      <>
-        <circle cx="9" cy="8.5" r="3.5" />
-        <path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
-        <path d="M16 5.2a3.5 3.5 0 010 6.6M18 14.8c1.9.7 3.1 2.4 3.5 5.2" />
-      </>
-    ),
-  },
-  {
-    title: 'Your year in film',
-    body: 'Every December, a Wrapped of your year: the films, genres and people that defined it.',
-    icon: (
-      <>
-        <rect x="3.5" y="9" width="17" height="11.5" rx="1.5" />
-        <path d="M2.5 9h19M12 9v11.5M12 9c-1.5-3.5-5.5-4.2-5.5-1.7S12 9 12 9zm0 0c1.5-3.5 5.5-4.2 5.5-1.7S12 9 12 9z" />
-      </>
-    ),
-  },
-  {
-    title: 'Streaming Worlds',
-    body: 'Choose the services you pay for and browse what\'s worth watching on each of them.',
-    icon: (
-      <>
-        <rect x="3" y="4.5" width="18" height="12.5" rx="2" />
-        <path d="M8.5 20.5h7M12 17v3.5M10.5 8.5l4 2.3-4 2.3z" />
-      </>
-    ),
-  },
-]
 
 function PosterCard({ id, title, posterPath }: { id: number; title: string; posterPath: string }) {
   const src = tmdbImage(posterPath, 'w342') ?? ''
@@ -151,21 +83,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── Features ── */}
-        <section aria-labelledby="features-heading" className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-          <h2 id="features-heading" className="mb-6 text-center text-2xl font-bold text-gray-lighter sm:text-3xl">
-            Everything you watch, in one place
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <div key={f.title} style={{ animationDelay: `${i * 60}ms` }} className={`panel-card flex flex-col gap-3 p-5 ${ENTRANCE}`}>
-                <Icon>{f.icon}</Icon>
-                <h3 className="text-lg font-semibold text-gray-lighter">{f.title}</h3>
-                <p className="text-sm leading-relaxed text-gray-light/90">{f.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <CuttingRoom films={trending?.results ?? []} />
+        <MonthlyBanner />
 
         {/* ── Trending ── */}
         <section aria-labelledby="trending-heading" className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">

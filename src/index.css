@@ -378,6 +378,92 @@ option.custom-option {
   color: transparent;
 }
 
+/* ─── Landing page: the cutting room and the monthly banner ─────────────── */
+/* clip, not hidden, so focusing a frame that's off to the side can't scroll
+   the strips sideways. */
+.film-table { overflow: hidden; overflow: clip; }
+.film-strip {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  padding: 34px 10px;
+  background: #0b0710;
+  /* Tilts around the middle of the screen, not the middle of the strip. */
+  transform-origin: 50vw 50%;
+}
+/* Sprocket holes */
+.film-strip::before, .film-strip::after, .film-reel::before, .film-reel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, #3a2f4b 11px 29px);
+}
+.film-strip::before { top: 10px; }
+.film-strip::after { bottom: 10px; }
+.film-frame {
+  position: relative;
+  flex: none;
+  width: 214px;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  background: #1a1226;
+}
+.film-frame:focus-visible { outline: 2px solid #14ceca; outline-offset: 3px; }
+/* The numbers printed along the edge of real film stock */
+.film-edge {
+  position: absolute;
+  z-index: 1;
+  padding: 0 8px;
+  background: #0b0710;
+  color: #14ceca;
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 600;
+}
+.film-mark {
+  position: absolute;
+  inset: 3% 5%;
+  width: 90%;
+  height: 94%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.film-mark path { stroke-dasharray: 420; animation: filmMarkDraw 0.55s ease-out both; }
+.film-mark path + path { animation-delay: 0.25s; }
+@keyframes filmMarkDraw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+
+.film-reel { position: relative; padding: 46px 0; background: #0b0710; }
+.film-reel::before, .film-reel::after {
+  height: 18px;
+  background: repeating-linear-gradient(90deg, transparent 0 16px, #3a2f4b 16px 42px);
+}
+.film-reel::before { top: 13px; }
+.film-reel::after { bottom: 13px; }
+.film-subtitle {
+  position: absolute;
+  inset: auto 14px 18px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(20px, 2.9vw, 34px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: 0 2px 3px #000, 0 0 14px #000a;
+}
+.film-subtitle span { display: block; opacity: 0; }
+.film-subtitle-play span { animation: filmCue 0.18s 0.5s both; }
+.film-subtitle-play span + span { animation-delay: 2s; }
+@keyframes filmCue { from { opacity: 0; } to { opacity: 1; } }
+
+@media (min-width: 640px) {
+  .film-frame { width: 316px; }
+  .film-subtitle { inset: auto 24px 30px; }
+}
+
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */
 /* Nothing in the app respected this before the Wrapped; the story auto-advance
    and count-ups are handled in JS (usePrefersReducedMotion) — this covers the
@@ -394,4 +480,6 @@ option.custom-option {
   }
   .rec-card-new { animation: none !important; box-shadow: 0 0 0 2px #dd3ee3; }
   .accordion-body { transition: none !important; }
+  .film-mark path { animation: none; }
+  .film-subtitle span { animation: none; opacity: 1; }
 }
