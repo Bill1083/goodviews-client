@@ -23,6 +23,7 @@ import type {
   FavouriteActor,
   FavouriteDirector,
   MovieImages,
+  MonthlyBanner,
   PublicProfile,
   StreamingProvider,
   CollectionSummary,
@@ -64,6 +65,12 @@ export async function searchMovies(
     signal,
   })
   return data
+}
+
+/** Null when the backend has none, and the site shows its own. */
+export async function getMonthlyBanner(signal?: AbortSignal): Promise<MonthlyBanner | null> {
+  const { data } = await apiClient.get<{ banner: MonthlyBanner | null }>('/api/movies/monthly-banner', { signal })
+  return data.banner
 }
 
 export async function getTrendingMovies(page = 1, signal?: AbortSignal): Promise<MovieSearchResult> {

@@ -19,6 +19,17 @@ export interface Movie {
   genre_ids?: number[]
 }
 
+/** The landing page's film still and its two-line joke. `month` is its first
+ * day, e.g. "2027-01-01". */
+export interface MonthlyBanner {
+  month: string
+  movie_id: number
+  title: string
+  backdrop_path: string
+  line_one: string
+  line_two: string
+}
+
 /** A movie from the "For You" feed — carries a human-readable reason it was
  * recommended (e.g. "Because you liked Inception", "Alex rated this highly"). */
 export interface ForYouMovie extends Movie {
