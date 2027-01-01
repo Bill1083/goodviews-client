@@ -39,7 +39,8 @@ would reset everyone's saved preferences.
 ## SEO and public pages
 
 Signed-out visitors get public pages: the landing page (`/`), About, Privacy Policy, Terms of Use,
-and a page per film (`/film/:id-slug`). `src/config/seo.ts` holds their titles and descriptions, and
+and a page for each popular film (`/film/:id-slug`; the API decides which, and the rest ask the
+visitor to log in). `src/config/seo.ts` holds their titles and descriptions, and
 `src/hooks/usePageMeta.ts` sets title, description, canonical URL, robots and share tags for every
 page (signed-in pages are `noindex`).
 

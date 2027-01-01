@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import PublicHeader from '../components/public/PublicHeader'
 import PublicFooter from '../components/public/PublicFooter'
@@ -20,6 +21,13 @@ const PersonModal = lazy(() => import('../components/PersonModal'))
 
 /** Same threshold the API uses before it shows an average (app/services/community.py). */
 const COMMUNITY_MIN_RATINGS = 3
+
+/** Visitors can open popular films; the rest need an account (app/services/public_films.py). */
+function needsLogin(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 401
+}
+
+const retryUnlessLoginNeeded = (failures: number, error: unknown) => !needsLogin(error) && failures < 1
 
 function summarise(text: string | undefined, max = 155): string | undefined {
   if (!text) return undefined
@@ -115,6 +123,41 @@ function CommunityBlock({ stats, loading }: { stats: CommunityStats | undefined;
   )
 }
 
+function LoginWall({ signedIn }: { signedIn: boolean }) {
+  const { pathname } = useLocation()
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-4 px-4 py-16 sm:px-6">
+      <h1 className="text-3xl font-bold text-gray-lighter">Log in to see this film</h1>
+      {signedIn ? (
+        <>
+          <p className="text-sm text-gray-light">You still need to finish logging in.</p>
+          <Link to="/" className="rounded-pill bg-blue-brand px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110">
+            Finish logging in
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-gray-light">
+            Anyone can look at the popular films on {BRAND.name}. To see every film, and rate or save them, you need a free account.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/signup" className="rounded-pill bg-magenta-dark px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110">
+              Create a free account
+            </Link>
+            <Link
+              to="/login"
+              state={{ from: pathname }}
+              className="rounded-pill border border-white/20 px-5 py-2.5 text-sm font-semibold text-gray-lighter transition-colors hover:bg-white/5"
+            >
+              Log in
+            </Link>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 function FilmSkeleton() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6">
@@ -140,18 +183,19 @@ export default function FilmPage() {
   const [personId, setPersonId] = useState<number | null>(null)
 
   // Same cache entry MovieDetailModal reads, so opening the modal is instant.
-  const { data: film, isLoading, isError } = useQuery({
+  const { data: film, isLoading, isError, error } = useQuery({
     queryKey: ['movie-details', filmId],
     queryFn: () => getMovieDetails(filmId!),
     enabled: filmId !== null,
     staleTime: 1000 * 60 * 60,
-    retry: 1,
+    retry: retryUnlessLoginNeeded,
   })
   const { data: community, isLoading: communityLoading } = useQuery({
     queryKey: ['movie-community', filmId],
     queryFn: ({ signal }) => getCommunityStats(filmId!, signal),
     enabled: filmId !== null,
     staleTime: 1000 * 60 * 15,
+    retry: retryUnlessLoginNeeded,
   })
   const { watchlistIds, addMutation, removeMutation } = useWatchlistMutations({ enabled: Boolean(user) })
 
@@ -160,11 +204,12 @@ export default function FilmPage() {
     if (film && `/film/${filmSlug}` !== filmPath(film)) navigate(filmPath(film), { replace: true })
   }, [film, filmSlug, navigate])
 
-  const notFound = filmId === null || isError
+  const loginNeeded = needsLogin(error)
+  const notFound = filmId === null || (isError && !loginNeeded)
   const year = film?.release_date?.slice(0, 4) || null
 
   const meta = useMemo<PageMetaOptions>(() => {
-    if (!film) return { title: notFound ? 'Film not found' : 'Film', noindex: true }
+    if (!film) return { title: notFound ? 'Film not found' : loginNeeded ? 'Log in to see this film' : 'Film', noindex: true }
     return {
       title: year ? `${film.title} (${year})` : film.title,
       description: summarise(film.overview) ?? `${film.title} — details and member ratings on ${BRAND.name}.`,
@@ -176,7 +221,7 @@ export default function FilmPage() {
       noindex: !hasCommunityAverage(community),
       jsonLd: movieJsonLd(film, community),
     }
-  }, [film, community, notFound, year])
+  }, [film, community, notFound, loginNeeded, year])
   usePageMeta(meta)
 
   const directors = (film?.credits?.crew ?? []).filter((c) => c.job === 'Director')
@@ -194,7 +239,9 @@ export default function FilmPage() {
       <PublicHeader />
 
       <main className="flex flex-1 flex-col pb-12">
-        {notFound ? (
+        {loginNeeded ? (
+          <LoginWall signedIn={Boolean(user)} />
+        ) : notFound ? (
           <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-4 px-4 py-16 sm:px-6">
             <h1 className="text-3xl font-bold text-gray-lighter">Film not found</h1>
             <p className="text-sm text-gray-light">We couldn't find that film. The link may be wrong, or the film may have been removed.</p>
